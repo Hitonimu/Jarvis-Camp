@@ -2,8 +2,10 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Requests\StoreAnggotaRequest;
+use App\Http\Requests\UpdateAnggotaRequest;
+use App\Http\Resources\AnggotaResource;
 use App\Models\Anggota;
-use Illuminate\Http\Request;
 
 class AnggotaController extends Controller
 {
@@ -11,29 +13,31 @@ class AnggotaController extends Controller
     {
         $anggota = Anggota::all();
 
-        return response()->json($anggota);
+        return AnggotaResource::collection($anggota);
     }
 
-    public function store(Request $request)
+    public function store(StoreAnggotaRequest $request)
     {
-        $anggota = Anggota::create($request->all());
+        $anggota = Anggota::create($request->validated());
 
-        return response()->json($anggota, 201);
+        return (new AnggotaResource($anggota))
+            ->response()
+            ->setStatusCode(201);
     }
 
     public function show(string $id)
     {
         $anggota = Anggota::findOrFail($id);
 
-        return response()->json($anggota);
+        return new AnggotaResource($anggota);
     }
 
-    public function update(Request $request, string $id)
+    public function update(UpdateAnggotaRequest $request, string $id)
     {
         $anggota = Anggota::findOrFail($id);
-        $anggota->update($request->all());
+        $anggota->update($request->validated());
 
-        return response()->json($anggota);
+        return new AnggotaResource($anggota);
     }
 
     public function destroy(string $id)

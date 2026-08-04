@@ -13,7 +13,7 @@ class AnggotaApiTest extends TestCase
     {
         $this->getJson('/api/anggota')
             ->assertOk()
-            ->assertExactJson([]);
+            ->assertJsonPath('data', []);
 
         $anggota = [
             'nama' => 'Budi Santoso',

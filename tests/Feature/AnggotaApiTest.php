@@ -26,7 +26,7 @@ class AnggotaApiTest extends TestCase
             ->assertCreated()
             ->assertJsonFragment($anggota);
 
-        $id = $response->json('id');
+        $id = $response->json('data.id');
 
         $this->getJson("/api/anggota/{$id}")
             ->assertOk()

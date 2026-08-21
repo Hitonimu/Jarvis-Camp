@@ -25,6 +25,7 @@ class KomikService
     public function update(Komik $komik, array $data): Komik
     {
         $komik->update($data);
+
         return $komik->load('kategori');
     }
 

@@ -29,13 +29,14 @@ class KategoriController extends Controller
     public function show(string $id)
     {
         $kategori = Kategori::findOrFail($id);
+
         return new KategoriResource($kategori);
     }
 
     public function update(Request $request, string $id)
     {
         $kategori = Kategori::findOrFail($id);
-        
+
         $validated = $request->validate([
             'nama_kategori' => 'sometimes|required|string|max:255',
         ]);

@@ -4,17 +4,17 @@ namespace App\Services;
 
 use App\Models\Komik;
 use App\Models\Peminjaman;
-use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Carbon;
 use Exception;
+use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\DB;
 
 class PeminjamanService
 {
     /**
      * Proses peminjaman komik oleh anggota.
      *
-     * @param array $data
      * @return Peminjaman
+     *
      * @throws Exception
      */
     public function pinjam(array $data)

@@ -12,49 +12,36 @@ class KomikController extends Controller
 {
     use ApiResponse;
 
-    protected KomikService $komikService;
-
-    public function __construct(KomikService $komikService)
-    {
-        $this->komikService = $komikService;
-    }
+    public function __construct(private KomikService $komikService) {}
 
     public function index()
     {
-        $komiks = $this->komikService->getAll();
-
-        return KomikResource::collection($komiks);
+        return $this->success(KomikResource::collection($this->komikService->index()), 'Data komik berhasil diambil.');
     }
 
     public function store(StoreKomikRequest $request)
     {
-        $komik = $this->komikService->create($request->validated());
+        $komik = $this->komikService->store($request->validated());
 
-        return (new KomikResource($komik->load('kategori')))
-            ->response()
-            ->setStatusCode(201);
+        return $this->success(new KomikResource($komik), 'Komik berhasil dibuat.', 201);
     }
 
     public function show(string $id)
     {
-        $komik = $this->komikService->getById($id);
-
-        return new KomikResource($komik);
+        return $this->success(new KomikResource($this->komikService->show($id)), 'Detail komik berhasil diambil.');
     }
 
     public function update(UpdateKomikRequest $request, string $id)
     {
-        $komik = $this->komikService->getById($id);
-        $komik = $this->komikService->update($komik, $request->validated());
+        $komik = $this->komikService->update($id, $request->validated());
 
-        return new KomikResource($komik);
+        return $this->success(new KomikResource($komik), 'Komik berhasil diperbarui.');
     }
 
     public function destroy(string $id)
     {
-        $komik = $this->komikService->getById($id);
-        $this->komikService->delete($komik);
+        $this->komikService->destroy($id);
 
-        return response()->json(null, 204);
+        return $this->success(null, 'Komik berhasil dihapus.');
     }
 }

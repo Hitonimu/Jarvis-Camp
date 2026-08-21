@@ -21,14 +21,19 @@ class AuthController extends Controller
         $user = User::where('email', $validated['email'])->first();
 
         if (! $user || ! Hash::check($validated['password'], $user->password)) {
-            return $this->error('Invalid credentials', 401);
+            return $this->error('Email atau password tidak valid.', 401);
         }
-
-        $token = $user->createToken('auth_token')->plainTextToken;
 
         return $this->success([
             'user' => $user,
-            'token' => $token,
-        ], 'Login successful');
+            'token' => $user->createToken('auth_token')->plainTextToken,
+        ], 'Login berhasil.');
+    }
+
+    public function logout(Request $request)
+    {
+        $request->user()->currentAccessToken()->delete();
+
+        return $this->success(null, 'Logout berhasil.');
     }
 }

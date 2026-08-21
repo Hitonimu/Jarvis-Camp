@@ -5,46 +5,43 @@ namespace App\Http\Controllers;
 use App\Http\Requests\StoreAnggotaRequest;
 use App\Http\Requests\UpdateAnggotaRequest;
 use App\Http\Resources\AnggotaResource;
-use App\Models\Anggota;
+use App\Services\AnggotaService;
+use App\Traits\ApiResponse;
 
 class AnggotaController extends Controller
 {
+    use ApiResponse;
+
+    public function __construct(private AnggotaService $anggotaService) {}
+
     public function index()
     {
-        $anggota = Anggota::all();
-
-        return AnggotaResource::collection($anggota);
+        return $this->success(AnggotaResource::collection($this->anggotaService->index()), 'Data anggota berhasil diambil.');
     }
 
     public function store(StoreAnggotaRequest $request)
     {
-        $anggota = Anggota::create($request->validated());
+        $anggota = $this->anggotaService->store($request->validated());
 
-        return (new AnggotaResource($anggota))
-            ->response()
-            ->setStatusCode(201);
+        return $this->success(new AnggotaResource($anggota), 'Anggota berhasil dibuat.', 201);
     }
 
     public function show(string $id)
     {
-        $anggota = Anggota::findOrFail($id);
-
-        return new AnggotaResource($anggota);
+        return $this->success(new AnggotaResource($this->anggotaService->show($id)), 'Detail anggota berhasil diambil.');
     }
 
     public function update(UpdateAnggotaRequest $request, string $id)
     {
-        $anggota = Anggota::findOrFail($id);
-        $anggota->update($request->validated());
+        $anggota = $this->anggotaService->update($id, $request->validated());
 
-        return new AnggotaResource($anggota);
+        return $this->success(new AnggotaResource($anggota), 'Anggota berhasil diperbarui.');
     }
 
     public function destroy(string $id)
     {
-        $anggota = Anggota::findOrFail($id);
-        $anggota->delete();
+        $this->anggotaService->destroy($id);
 
-        return response()->json(null, 204);
+        return $this->success(null, 'Anggota berhasil dihapus.');
     }
 }

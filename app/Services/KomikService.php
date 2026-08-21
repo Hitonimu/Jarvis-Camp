@@ -7,30 +7,33 @@ use Illuminate\Database\Eloquent\Collection;
 
 class KomikService
 {
-    public function getAll(): Collection
+    public function index(): Collection
     {
         return Komik::with('kategori')->get();
     }
 
-    public function getById(int|string $id): Komik
+    public function store(array $data): Komik
+    {
+        return Komik::create($data)->load('kategori');
+    }
+
+    public function show(int|string $id): Komik
     {
         return Komik::with('kategori')->findOrFail($id);
     }
 
-    public function create(array $data): Komik
+    public function update(int|string $id, array $data): Komik
     {
-        return Komik::create($data);
-    }
-
-    public function update(Komik $komik, array $data): Komik
-    {
+        $komik = Komik::findOrFail($id);
         $komik->update($data);
 
         return $komik->load('kategori');
     }
 
-    public function delete(Komik $komik): bool
+    public function destroy(int|string $id): bool
     {
+        $komik = Komik::findOrFail($id);
+
         return $komik->delete();
     }
 }

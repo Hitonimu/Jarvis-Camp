@@ -2,55 +2,46 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Requests\StoreKategoriRequest;
+use App\Http\Requests\UpdateKategoriRequest;
 use App\Http\Resources\KategoriResource;
-use App\Models\Kategori;
-use Illuminate\Http\Request;
+use App\Services\KategoriService;
+use App\Traits\ApiResponse;
 
 class KategoriController extends Controller
 {
+    use ApiResponse;
+
+    public function __construct(private KategoriService $kategoriService) {}
+
     public function index()
     {
-        return KategoriResource::collection(Kategori::all());
+        return $this->success(KategoriResource::collection($this->kategoriService->index()), 'Data kategori berhasil diambil.');
     }
 
-    public function store(Request $request)
+    public function store(StoreKategoriRequest $request)
     {
-        $validated = $request->validate([
-            'nama_kategori' => 'required|string|max:255',
-        ]);
+        $kategori = $this->kategoriService->store($request->validated());
 
-        $kategori = Kategori::create($validated);
-
-        return (new KategoriResource($kategori))
-            ->response()
-            ->setStatusCode(201);
+        return $this->success(new KategoriResource($kategori), 'Kategori berhasil dibuat.', 201);
     }
 
     public function show(string $id)
     {
-        $kategori = Kategori::findOrFail($id);
-
-        return new KategoriResource($kategori);
+        return $this->success(new KategoriResource($this->kategoriService->show($id)), 'Detail kategori berhasil diambil.');
     }
 
-    public function update(Request $request, string $id)
+    public function update(UpdateKategoriRequest $request, string $id)
     {
-        $kategori = Kategori::findOrFail($id);
+        $kategori = $this->kategoriService->update($id, $request->validated());
 
-        $validated = $request->validate([
-            'nama_kategori' => 'sometimes|required|string|max:255',
-        ]);
-
-        $kategori->update($validated);
-
-        return new KategoriResource($kategori);
+        return $this->success(new KategoriResource($kategori), 'Kategori berhasil diperbarui.');
     }
 
     public function destroy(string $id)
     {
-        $kategori = Kategori::findOrFail($id);
-        $kategori->delete();
+        $this->kategoriService->destroy($id);
 
-        return response()->json(null, 204);
+        return $this->success(null, 'Kategori berhasil dihapus.');
     }
 }

@@ -22,6 +22,7 @@ class KomikController extends Controller
     public function index()
     {
         $komiks = $this->komikService->getAll();
+
         return KomikResource::collection($komiks);
     }
 
@@ -37,6 +38,7 @@ class KomikController extends Controller
     public function show(string $id)
     {
         $komik = $this->komikService->getById($id);
+
         return new KomikResource($komik);
     }
 

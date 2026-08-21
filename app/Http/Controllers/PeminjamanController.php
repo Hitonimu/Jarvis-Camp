@@ -27,6 +27,7 @@ class PeminjamanController extends Controller
 
         try {
             $peminjaman = $this->peminjamanService->pinjam($validated)->load(['anggota', 'komik']);
+
             return $this->success($peminjaman, 'Peminjaman berhasil dibuat.', 201);
         } catch (Exception $exception) {
             return $this->error($exception->getMessage(), 400);
